@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Billing Calculator with Daily Report</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f4f4f4;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px gray;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px;
+    }
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: center;
+    }
+    .total {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    .report {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eaf7ea;
+      border: 1px solid green;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Shop Billing Calculator</h1>
+
+    <label>Item Name:</label>
+    <input type="text" id="itemName" placeholder="Enter item"><br>
+    <label>Price:</label>
+    <input type="number" id="itemPrice" placeholder="Enter price"><br>
+    <label>Quantity:</label>
+    <input type="number" id="itemQty" placeholder="Enter qty"><br>
+    <button onclick="addItem()">Add Item</button>
+
+    <table id="billTable">
+      <tr>
+        <th>Item</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Total</th>
+      </tr>
+    </table>
+
+    <div class="total" id="grandTotal">Grand Total: ₹0</div>
+    <button onclick="finishBill()">Finish Bill</button>
+    <button onclick="newBill()">New Bill</button>
+    <button onclick="viewReport()">View Daily Report</button>
+
+    <div class="report" id="dailyReport" style="display:none;"></div>
+  </div>
+
+  <script>
+    let grandTotal = 0;
+    let dailySales = []; // stores totals of each bill
+
+    const billTable = document.getElementById("billTable");
+    const grandTotalDiv = document.getElementById("grandTotal");
+    const reportDiv = document.getElementById("dailyReport");
+
+    function addItem() {
+      let name = document.getElementById("itemName").value;
+      let price = Number(document.getElementById("itemPrice").value);
+      let qty = Number(document.getElementById("itemQty").value);
+
+      if (name === "" || price <= 0 || qty <= 0) {
+        alert("Enter valid details!");
+        return;
+      }
+
+      let total = price * qty;
+      grandTotal += total;
+
+      let row = billTable.insertRow();
+      row.insertCell(0).innerText = name;
+      row.insertCell(1).innerText = price;
+      row.insertCell(2).innerText = qty;
+      row.insertCell(3).innerText = total;
+
+      grandTotalDiv.innerText = "Grand Total: ₹" + grandTotal;
+
+      // Clear inputs
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemPrice").value = "";
+      document.getElementById("itemQty").value = "";
+    }
+
+    function finishBill() {
+      if (grandTotal === 0) {
+        alert("No items in bill!");
+        return;
+      }
+      dailySales.push(grandTotal); // save this bill's total
+      alert("Bill finished. Added to Daily Sales.");
+    }
+
+    function newBill() {
+      // Reset bill
+      while (billTable.rows.length > 1) {
+        billTable.deleteRow(1);
+      }
+      grandTotal = 0;
+      grandTotalDiv.innerText = "Grand Total: ₹0";
+    }
+
+    function viewReport() {
+      if (dailySales.length === 0) {
+        alert("No sales recorded yet!");
+        return;
+      }
+
+      let totalSales = dailySales.reduce((a, b) => a + b, 0);
+      let reportHTML = `
+        <h3>📊 Daily Sales Report</h3>
+        <p>Total Bills Today: ${dailySales.length}</p>
+        <p>Total Sales: ₹${totalSales}</p>
+      `;
+      reportDiv.innerHTML = reportHTML;
+      reportDiv.style.display = "block";
+    }
+  </script>
+</body>
+</html>
